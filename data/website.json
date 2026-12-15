@@ -1,0 +1,15 @@
+{
+  "title": "PEAG GRILE",
+  "subtitle": "Multiple Choice Quiz",
+  "description": "Platformă statică de exersare tip grilă (multiple-choice) pentru examenul PEAG: algoritmi evolutivi și algoritmi genetici.",
+  "author": "FiredMosquito831",
+  "links": {
+    "youtube": "#",
+    "github": "#",
+    "website": "#"
+  },
+  "branding": {
+    "primaryColor": "blue",
+    "logo": null
+  }
+}

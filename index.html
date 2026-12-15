@@ -1,554 +1,1554 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
+
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Multiple Choice Quiz</title>
-	<style>
-		body {
-			font-family: Arial, sans-serif;
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			background-color: #222;
-			color: #fff;
-		}
-		h1 {
-			text-align: center;
-			color: #4fc3f7;
-			cursor: pointer;
-		}
-		form {
-			width: 100%;
-			max-width: 600px;
-			background-color: #333;
-			padding: 20px;
-			border-radius: 10px;
-			box-shadow: 0 0 10px #00000080;
-			position: relative;
-		}
-		fieldset {
-			border: none;
-			padding: 0;
-			margin-bottom: 20px;
-		}
-		legend {
-			font-size: 1.2em;
-			margin-bottom: 10px;
-			color: #2196f3;
-		}
-		label {
-			display: block;
-			margin-bottom: 10px;
-		}
-		.correct {
-			color: #4caf50;
-			font-weight: bold;
-		}
-		.incorrect {
-			color: #f44336;
-			text-decoration: line-through;
-		}
-		.unselected-correct {
-			color: #4caf50;
-			font-weight: bold;
-		}
-		.buttons {
-			display: flex;
-			gap: 10px;
-			justify-content: space-between;
-		}
-		button {
-			width: 100%;
-			padding: 10px;
-			font-size: 1em;
-			border: none;
-			border-radius: 5px;
-			cursor: pointer;
-			color: white;
-		}
-		button.reset {
-			background-color: #f44336;
-		}
-		button.submit {
-			background-color: #4caf50;
-		}
-	</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <!-- SEO Optimization -->
+    <title>Multiple Choice Quiz</title>
+    <meta name="description"
+        content="PEAG GRILE — exersare tip grilă (multiple-choice) pentru examenul PEAG.">
+
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { bg: '#111827', card: '#1f2937', text: '#f9fafb', border: '#374151' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Compact Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+        }
+    </style>
 </head>
-<body>
-	<h1 onclick="about()">PEAG GRILE</h1>
-	<form id="quizForm">
-		<div class="buttons">
-			<button class="submit" type="button" onclick="submitQuiz()">Submit</button>
-			<button class="reset" type="button" onclick="location.reload()">Reset Quiz</button>
-		</div>
-	</form>
 
-	<script>
-		const questions = [
-			{
-				text: 'A GA maximizes',
-				answers: ['Linear functions only', 'none of the other answers', 'Fitness functions', 'Quadratic functions only', 'Exponential functions only'],
-				correct: ['Fitness functions'],
-			},
-			{
-				text: 'In EAs, the main characteristics of populations is',
-				answers: ['the size', 'none of the other answers', 'the diversity', 'the chromosome structure', 'the chromosome representation'],
-				correct: ['the diversity'],
-			},
-			{
-				text: 'We consider the following individual X=[ 6 1 8 10 5 7 1 2 4 3 9 3 4 2 ] (integer-valued vector representation). The result of applying the creep mutation operator with value 1 could be:\n1. Y=[ 1 6 1 8 10 5 7 1 2 4 3 9 3 4 2 ];\n2. Y=[ 6 1 8 10 5 7 1 2 4 3 9 4 3 2 ];\n3. Y=[ 6 1 8 10 1 5 7 1 2 4 3 9 3 4 2];\n4. Y=[ 7 1 8 10 5 7 1 2 4 3 9 3 4 2 ];\n5. Y=[ 6 1 8 10 5 7 1 2 4 3 9 3 4 3 ];\n6. Y=[ 1 6 8 10 5 7 1 2 4 2 9 3 4 2 ]',
-				answers: ['none of the other answers', '2, 4, 6', '2, 3, 4, 5, 6', '4, 5, 6', '1, 2, 3, 4, 5, 6'],
-				correct: ['none of the other answers'],
-			},
-			{
-				text: 'Which one of the following operators is used by GAs in case of real valued vectors representation?\n1. Not operator;\n2. Fuzzy not operator;\n3. Pseudo-random resetting;\n4. Deterministic resetting;\n5. Uniform mutation;\n6. Non-uniform mutation with a given distribution probability;\n7. Local mutation;\n8. Scramble mutation;\n9. Insertion mutation;\n10. Quick mutation;\n11. Swap mutation;\n12. Global mutation;\n13. Inversion mutation;\n14. One-point crossover;\n15. N-points crossover;\n16. Uniform crossover;\n17. Root crossover;\n18. Simple arithmetic recombination;\n19. Single arithmetic recombination;\n20. Maximal crossover;\n21. Whole arithmetic recombination;\n22. Partially mapped crossover;\n23. Order crossover;\n24. Edge crossover;\n25. Cycle crossover.',
-				answers: ['3, 4, 5, 6, 7,12, 18, 19, 20', '1, 3, 4, 7, 10, 13, 16, 17, 20', 'All of the above mentioned operators', '5, 6, 14, 15, 16, 18, 19, 21', '2, 7, 10, 12,17'],
-				correct: ['5, 6, 14, 15, 16, 18, 19, 21'],
-			},
-			{
-				text: 'In EAs, the genotypes are',
-				answers: ['the phenotype representation in an evolutionary context', 'not used', 'the fittest individuals', 'none of the other answers', 'the most unfit individuals'],
-				correct: ['the phenotype representation in an evolutionary context'],
-			},
-			{
-				text: 'The mating pool selection in GAs:\n1. Is used to solve only constrained problems\n2. Is applied once, after the initial population generation\n3. Is applied immediately an evaluated current population is available\n4. ls always based on a selection probability distribution\n5. Is applied on mutated offspring multiset\n6. Can be implemented based on a selection probability distribution\n7. Is an iterative process\n8. ls applied on current population\n9. Is applied once\n10. Generally uses the age factor to select individuals\n11. ls applied immediately before each mutation procedure\n12. Is applied on offspring multiset',
-				answers: ['1, 2, 4, 5', '2, 5 , 8, 12', '3, 6, 7 ,8', '4, 6 ,7 ,8', '3, 6, 8, 12'],
-				correct: ['3, 6, 7 ,8'],
-			},
-			{
-				text: 'The following recombination operator is used to save the common relations from the parent chromosomes:',
-				answers: ['PMX (Partially Mapped crossover)', 'ECX (Edge crossover)', 'there is no operator with this purpose', 'tournament recombination', 'binary recombination'],
-				correct: ['ECX (Edge crossover)'],
-			},
-			{
-				text: 'Which of the following statements is not correct, in the context of EA:',
-				answers: ['the individual is a static entity, it does not evolve', 'the individual evolves to adapt to the environment', 'usually we work with fixed-size populations', 'the population evolves to adapt to the environment', 'selection operators are applied on populations'],
-				correct: ['the individual evolves to adapt to the environment'],
-			},
-			{
-				text: 'The multiple recombination:',
-				answers: ['is the best choice for genetic algorithms', "can not be based on alleles' frequency", 'has a biological support', 'is a generalization of recombination operations for permutations', 'produces better results only in some particular cases'],
-				correct: ['produces better results only in some particular cases'],
-			},
-			{
-				text: 'The purpose of evolution in evolutionary algorithms is:',
-				answers: ['Reaching the state of genetic inactivity', 'Avoiding the climb towards higher areas on the evaluation function surface', 'Establishing the multimodal character of a problem', 'Concentration of population in local maximum points local', 'Obtaining better adapted individuals'],
-				correct: ['Obtaining better adapted individuals'],
-			},
-			{
-				text: 'What is the arity of the recombination operators used in genetic algorithms? (how many operands does it take)',
-				answers: ['there are no recombination operators in genetic algorithms', 'ternary (three operands)', 'depends on the problem', 'unary (one operand)', 'binary (two operands)'],
-				correct: ['binary (two operands)'],
-			},
-			{
-				text: 'The scenario used by evolutionary algorithms to simulate evolutionary processes is:',
-				answers: ['None of the three types of environments', 'Limited resources environment, resource levels is stable', 'Abundant resources evironment', 'All three types of environments', 'Decreaseing resources environment'],
-				correct: ['Limited resources environment, resource levels is stable'],
-			},
-			{
-				text: 'The initial population of every EA:\n1. Is generated before the evolution process (consisting in selection, variation and evaluation)\n2. Is generated once\n3. Is generated at the beginning of each loop of the evolution process (consisting in selection, variation and evaluation)\n4. Is randomly generated\n5. Is generated using the normal probability distribution\n6. Is generated in a deterministic manner\n7. Is a finite set of candidate solutions',
-				answers: ['2, 5, 7', '1, 2, 4, 7', '5, 7', '1, 4, 5', '1, 2, 4, 5, 6'],
-				correct: ['1, 2, 4, 7'],
-			},
-			{
-				text: 'Let v= [0,1,1,0,0,1,0] be a binary vector. Select the correct statement(s):\na. a mutation in a gene of v can produce a vector with all bits equal to 1;\nb. a mutation in a gene of v can produce a vector with all bits equal to 0;\nc. a mutation in a gene of v can produce a vector with 4 bits equal to 1;\nd. a mutation in a gene of v can produce a vector with 4 bits equal to 0;\ne. none of the other answers.',
-				answers: ['a, b and d', 'e', 'b, c and d', 'a, d, c and d', 'c'],
-				correct: ['c'],
-			},
-			{
-				text: 'Let B(100) be the set of the binary vectors having 100 bits and f:B(100)->N a fitness function (to be maximized). A suitable method used to calculate a global maximum point of the function f involves:\na. the evaluation of each element in B(100) and the selection of the best one\nb. the use of an ES algorithm\nc. the use of the hill climbing method\nd. a standard GA\ne. any search method',
-				answers: ['a', 'e', 'b and c', 'd', 'b and d'],
-				correct: ['d'],
-			},
-			{
-				text: 'In case of integer array representation, arithmetic crossover:',
-				answers: ['may be applied only if all allele pairs on the same position are both even or both odd', 'there is no such operator', 'is forbidden', 'may be used if results are rounded to integers', 'always produces aberrant results'],
-				correct: ['may be used if results are rounded to integers'],
-			},
-			{
-				text: 'Which of the following are not elements of an EA: 1) representation, 2) including libraries, 3) defining inputs, 4) evaluation function, 5) population, 6) implementation, 7) parents selection mechanism, 8) crossover operator, 9) sorting the population by fitness, 10) mutation operator, 11) next generation selection mechanism, 12) termination condition, 13) extraction of the best individual, 14) running the algorithm.  ',
-				answers: ['4, 6, 7, 11, 12', '6, 7, 9, 12', '1, 4, 5, 7, 8, 10, 11, 12', '2, 3, 9, 10, 13', '2, 3, 6, 9, 13, 14'],
-				correct: ['2, 3, 6, 9, 13, 14'],
-			},
-			{
-				text: 'Which of the following representation types is not used by genetic algorithms?',
-				answers: ['permutation representation', 'representation as vectors of real numbers', 'binary representation', 'tree representation', 'representation as vectors of integers'],
-				correct: ['tree representation'],
-			},
-			{
-				text: 'A GA is over',
-				answers: ['suddenly', 'successfully', 'none of the other answers', 'without success', 'when a termination criterion is satisfied'],
-				correct: ['when a termination criterion is satisfied'],
-			},
-			{
-				text: 'For which of the operations below the following statement is NOT true: stochastic factors are always involved?',
-				answers: ['Next generation selection', 'None of the other answers is correct', 'Selection of parents', 'Mutation', 'Generation of initial population'],
-				correct: ['Next generation selection'],
-			},
-			{
-				text: 'Which of the following notion is not found in evolutionary algorithms?',
-				answers: ['active population', 'all the other answers', 'occupied population', 'educated population', 'elderly population'],
-				correct: ['all the other answers'],
-			},
-			{
-				text: 'The components of EAs are: 1. Representation; 2. The probability of mutation; 3. The fitness function; 4. The probability of crossover; 5. Population; 6. Mating pool selection; 7. Random number generation; 8. Permutation generation; 9. Graphical representation of quality evolution; 10. Variation operators; 11. The establishment of genetic diversity of the current population; 12. Survivor selection (replacement); 13. Hill-climbing; 14. Initialization; 15. Termination condition.   ',
-				answers: ['2, 4, 6, 8, 11, 13', '1, 3, 5, 6, 10, 13, 14, 15', '1, 3, 5, 6, 10, 12, 14, 15', '1, 2, 5, 6, 7, 14, 15', '2, 4, 5, 9, 15'],
-				correct: ['1, 3, 5, 6, 10, 12, 14, 15'],
-			},
-			{
-				text: 'Let X=[9, 4, 2, 1, 7, 5, 3, 10, 8, 6] and Y=[4, 2, 5, 1, 7, 9, 3, 10, 8, 6] be a pair of parent permutations. How many cycles results from applying the CX procedure?\nX=[9, 4, 2, 1, 7, 5, 3, 10, 8, 6]\nY=[4, 2, 5, 1, 7, 9, 3, 10, 8, 6]',
-				answers: ['7', '5', '4', '6', '3'],
-				correct: ['7'],
-			},
-			{
-				text: 'In GAs, the termination condition\n1. Could miss\n2. Includes the control of the number of simulated generations\n3. Always uses random factors\n4. May include the population variability control\n5. Improves the average quality of the current population\n6. Guarantees a better population in case it uses age factor\n7. Does not depend on the chromosome encoding\n8. Depends on the chromosome representation',
-				answers: ['2, 4, 7', '2, 3, 4, 5', '3, 5, 6', '1, 4, 7, 8', '1, 5, 8'],
-				correct: ['2, 4, 7'],
-			},
-			{
-				text: 'In hillclimbing, the evolution from a starting point:',
-				answers: ['none of the other answers is correct', 'leads to a local minimum', 'leads to an extreme (maxim) that can be local or global in the search space', 'always leads to the global maximum', 'always leads to a local maximum, which is not the global maximum'],
-				correct: ['leads to an extreme (maxim) that can be local or global in the search space'],
-			},
-			{
-				text: 'Let X = [4, 5, 3, 8, 6, 10, 9, 7, 1, 2], Y = [8, 9, 7, 3, 1, 2, 6, 10, 5, 4] be a pair of parent permutations. The children resulted by applying the PMX procedure are C1 = [8, 9, 7, 3, 6, 10, 1, 2, 5, 4], C2 = [4, 5, 3, 8, 1, 2, 9, 7, 6, 10]. Which of the following pairs of positions produced C1 and C2?',
-				answers: ['(5, 7)', '(1, 4)', '(4, 6)', '(2, 6)', '(5, 6)'],
-				correct: ['(5, 6)'],
-			},
-			{
-				text: ' Which of the following is not a mutation operator for permutation representation? ',
-				answers: ['scramble', 'swap', 'inversion', 'insert', 'uniform mutation'],
-				correct: ['uniform mutation'],
-			},
-			{
-				text: 'Which of the following is not a standard element of evolutionary algorithms?',
-				answers: ['Crossover (recombination)', 'Selection', 'Resuscitation', 'Evaluation function', 'Mutation'],
-				correct: ['Resuscitation'],
-			},
-			{
-				text: 'The initial population in memetic algorithms',
-				answers: ['is such that all the individuals are the same', 'only consists in real-valued vectors', 'only consists in permutations', 'can use already known good solutions', 'only consists in binary strings'],
-				correct: ['can use already known good solutions'],
-			},
-			{
-				text: 'Let X = [1 ,4 ,5 ,8 ,7 ,9 , 2, 3 ,6 ,10], Y=[9, 3, ,4 ,2 ,8 ,7 ,10, 5, 1, 6] be a pair of parent permutations. Which one of the following couple of permutations results in case of applying the PMX procedure, if the crossover positions are (5,6)?\nX = [1 ,4 ,5 ,8 ,7 ,9 ,   2, 3 ,6 ,10]\nY = [9, 3, 4 ,2 ,8 ,7 , 10, 5, 1,   6]',
-				answers: ['C1= (8, 3, 4, 7, 9, 10, 5, 1, 6, 2], C2 = [1, 4, 5, 7 , 2, 3, 6, 10, 8, 9]', 'C1=[3, 4, 9, 6, 5, 7, 1, 10, 8, 2], C2 =[10, 2, 6, 4, 1, 5, 8, 7, 3, 9]', 'C1=[8, 3, 4, 2, 7, 9, 10, 5, 1, 6], C2= [1, 4, 5, 9, 8, 7, 2, 3, 6, 10]', 'C1=[1, 6, 8, 3, 4, 2, 7, 9, 10, 5], C2 = [9, 8, 1, 4, 5, 7, 2, 3, 6, 10]', 'C1=[3, 8, 4, 2, 7, 9, 10, 5, 1, 6], C2=[10, 4, 5, ,9 ,8 ,7 ,2 ,3 ,6 ,1]'],
-				correct: ['C1=[8, 3, 4, 2, 7, 9, 10, 5, 1, 6], C2= [1, 4, 5, 9, 8, 7, 2, 3, 6, 10]'],
-			},
-			{
-				text: 'Which of the following statements are not true for the generational population model?',
-				answers: ['Requires data about several consecutive generations', "Does not take the chromosomes' quality into account.", 'May partially replace the current generation', 'May completely replace the current population', 'May replace one chromosome from the current population'],
-				correct: ['Requires data about several consecutive generations'],
-			},
-			{
-				text: 'The following recombination operator is used in problems where the permutation representation indicates the order or event:',
-				answers: ['OCX (Order crossover)', 'singular arithmetic recombination', 'IPX', 'single-point recombination', 'uniform recombination'],
-				correct: ['OCX (Order crossover)'],
-			},
-			{
-				text: 'In the classic problem solving model, the three elements are: inputs, transformation model, outputs. Which of the following is not a class of problems?',
-				answers: ['Simulation problems: inputs and transformation model are known.', 'Balancing problems: only the transformation model is known.', 'None of the other answers is correct.', 'Optimization problems: transformation model and desired outputs are known.', 'Modeling / identification problems: inputs and outputs are known.'],
-				correct: ['Balancing problems: only the transformation model is known.'],
-			},
-			{
-				text: 'If the application of a recombination operator produces non-viable individuals, then:',
-				answers: ['the results are unpredictable', 'a run-time error is raised', 'the parents are cloned as descendants', 'the problem can not be solved using a genetic algorithm', 'the algorithm is still able to produce correct results, due to self-regulation through selection'],
-				correct: ['the parents are cloned as descendants'],
-			},
-			{
-				text: 'Which of the following is not a selection mechanism:',
-				answers: ['complicated roulette', 'genitor', 'simple roulette', 'tournament', 'multiple-arm roulette'],
-				correct: ['complicated roulette'],
-			},
-			{
-				text: 'The following recombination operator is used in problems with adjacency dependence:',
-				answers: ['none of the other answers is correct', 'singular arithmetic recombination', 'OCX (Order crossover)', 'PMX (Partially Mapped crossover)', 'ECX (Edge crossover)'],
-				correct: ['ECX (Edge crossover)'],
-			},
-			{
-				text: 'Let X=[ 6 1 8 10 5 7 9 3 4 2 ] be a permutation. If we apply the scramble mutation operator for (2,7), we can obtain Y:\n-->X=[ 6 1 8 10 5 7 9 3 4 2 ]\n1. Y=[ 2 6 7 8 10 5 1 9 3 4];\n2. Y=[ 6 7 8 10 5 1 9 3 4 2];\n3. Y=[ 7 6 8 10 5 1 9 3 4 2];\n4. Y=[ 6 7 10 8 5 9 1 3 4 2];\n5. Y=[ 6 9 7 5 10 8 1 3 4 2];\n6. Y=[ 6 2 8 10 5 1 9 3 4 7]',
-				answers: ['3, 4, 5', '2, 5, 6', '1, 2, 5', '2, 4, 5', '1, 2, 3'],
-				correct: ['2, 4, 5'],
-			},
-			{
-				text: 'Let X=[9, 3, 2, 5, 6, 8, 1, 7, 10, 4] and Y=[2, 8, 4, 5, 10, 3, 7, 6, 9, 1] be a pair of parent permutations. Which one of the following couple of permutations results in case of applying the OCX procedure, if the crossover points are (3,6) ?\nX=[9, 3, 2, 5,   6, 8, 1, 7, 10, 4]\nY=[2, 8, 4, 5, 10, 3, 7, 6,   9, 1]',
-				answers: ['C1 = [ 2 6 7 8 10 5 1 9 3 4], C2 = [2 8 1 3 6 7 5 10 4 9]', 'C1 = [6 7 8 10 5 1 9 3 4 2], C2 = [9 8 1 3 6 7 5 10 4 2]', 'C1 = [8 7 10 5 1 9 3 4 2 6], C2 = [2 9 1 8 3 6 7 5 10 4]', 'C1 = [4 10 2 5 6 8 3 7 9 1], C2 = [2 6 4 5 10 3 8 1 7 9]', 'C1 = [4 10 2 5 6 8 3 1 9 7], C2 = [2 6 4 5 10 3 8 9 7 1]'],
-				correct: ['C1 = [4 10 2 5 6 8 3 7 9 1], C2 = [2 6 4 5 10 3 8 1 7 9]'],
-			},
-			{
-				text: 'In genetic algorithms, the next generation is selected from:',
-				answers: ['current generation individuals and descendants created after the mutation stage', 'descendants created during recombination', 'current population individuals', 'descendants of the current generation', 'selected parents'],
-				correct: ['current generation individuals and descendants created after the mutation stage'],
-			},
-			{
-				text: 'In hillclimbing, a neighbor point means:',
-				answers: ['a point close to the current one, computed based on a preset distance or a point with a close representation, computed by applying the smallest possible change to the representation of the current point', 'the point with the highest fitness among the ones at a preset distance from the current point, regardless if the fitness is lower or higher than that of the current point (fitness = the result of applying the evaluation function on a point)', 'a point with a fitness close to the one of the current point (fitness = the result of applying the evaluation function on a point)', 'any point at a preset distance from the current point that does not have a lower fitness than the current point (fitness = the result of applying the evaluation function on a point)'],
-				correct: ['a point close to the current one, computed based on a preset distance or a point with a close representation, computed by applying the smallest possible change to the representation of the current point'],
-			},
-			{
-				text: 'In every GA, the genotype representation:\n1. Can be any of the following: binary, integer, real valued vectors and permutation\n2. Is either integer representation or real valued vectors representation\n3. Is the real valued vectors representation\n4. Does not affect the recombination type\n5. Depends on the given problem\n6. Affects the recombination type\n7. Affects the mutation operator\n8. Affects the selections',
-				answers: ['1, 5, 6, 7', '1, 5, 6 , 8', '4, 5, 6, 7, 8', '4, 5, 6, 7', '1, 3, 4, 6'],
-				correct: ['1, 5, 6, 7'],
-			},
-			{
-				text: 'Let X = [9, 6, 4, 5, 3, 1, 2, 7, 10, 8], Y = [10, 3, 7, 6, 9, 2, 5, 4, 1, 8] be a pair of parent permutations. Which one of the following couple of permutations results in case of applying the CX procedure?\nX = [9,   6, 4, 5, 3, 1, 2, 7, 10, 8]\nY = [10, 3, 7, 6, 9, 2, 5, 4,   1, 8]',
-				answers: ['C1=X, C2=Y', 'C1=[9 6 7 5 3 1 2 4 10 8 ], C2 = [10 3 4 6 9 2 5 7 1 8]', 'C1=[8 7 10 5 1 9 3 4 2 6], C2=[ 2 9 1 8 3 6 7 5 10 4]', 'C1=[6 8 7 10 5 1 9 3 4 2 ], C2=[9 1 8 3 6 7 5 10 4 2]', 'C1=[ 6 7 8 10 5 1 9 3 4 2], C2=[ 9 8 1 3 6 7 5 10 4 2]'],
-				correct: ['C1=[9 6 7 5 3 1 2 4 10 8 ], C2 = [10 3 4 6 9 2 5 7 1 8]'],
-			},
-			{
-				text: 'Binary representation for genetic algorithms:',
-				answers: ['can not be used for problems that do not include boolean decision variables', 'none of the other answers is correct.', 'was added later to the field of genetic algorithms; initially it was not accepted.', 'is natural for problems where the solution consists of a string of boolean decisions.', 'cannot be used in problems defined on continuous intervals from the set of real numbers.'],
-				correct: ['is natural for problems where the solution consists of a string of boolean decisions.'],
-			},
-			{
-				text: 'A GA is a search method',
-				answers: ['of backtracking type', 'that processes populations', 'of binary type', 'that is based on only one individual at each iteration', 'none of the other answers'],
-				correct: ['that processes populations'],
-			},
-			{
-				text: 'The Evolutionary Computing is',
-				answers: ['similar to the direct search methods', 'a concept that confutes the natural evolution theory', 'similar to sorting algorithms', 'a concept that proves the theory of relativity', 'none of the other answers'],
-				correct: ['none of the other answers'],
-			},
-			{
-				text: 'In hillclimbing, the method of choosing the neighboring points:',
-				answers: ['does not influence the quality of the final result.', 'there are no variations, the neighbors are always chosen the same way.', 'influences the quality of the final result.', 'is dictated by the problem being solved.', 'is random, based on uniform distribution.'],
-				correct: ['influences the quality of the final result.'],
-			},
-			{
-				text: 'In order to save as well as possible the information regarding the absolute positions of the alleles in parent chromosomes, the following operator is used:',
-				answers: ['OCX (Order crossover)', 'ECX (Edge crossover)', 'multi-point discrete recombination', 'CX (Cycle crossover)', 'PMX (Partially Mapped crossover)'],
-				correct: ['CX (Cycle crossover)'],
-			},
-			{
-				text: 'In evolutionary algorithms, the termination condition expresses:',
-				answers: ['the condition to stop the process of searching for a solution', 'the condition to identify an approximate solution', 'there is no termination condition: the search never ends.', 'the condition to identify the optimal solution', 'identifies the situation when further computation is useless, because a solution ca not be found'],
-				correct: ['the condition to stop the process of searching for a solution'],
-			},
-			{
-				text: 'The tournament selection mechanism:',
-				answers: ['is always determinist', 'does not follow the selection probability distribution', 'is the most commonly used selection mechanism', 'There is no such mechanism. Tournament was a medieval competition.', 'gives a chance to the weakest individual'],
-				correct: ['does not follow the selection probability distribution'],
-			},
-			{
-				text: 'Which of the following is not a probability distribution model used for the selection stage:',
-				answers: ['linear ranks', 'FPS with windows', 'FPS with sigma scaling', 'FPS with alpha scaling', 'FPS'],
-				correct: ['FPS with alpha scaling'],
-			},
-			{
-				text: 'The relations between elements represented as integer numbers can be:',
-				answers: ['ordinal or cardinal', 'ordinal or alliance', 'ordinary or personal', 'alliance or opposition', 'personal or cardinal'],
-				correct: ['ordinal or cardinal'],
-			},
-			{
-				text: 'The general recombination scheme depends on:',
-				answers: ['chromosome representation', 'number of individuals in the initial population', 'existence of constraints', 'recombination operator', "user's choice"],
-				correct: ['existence of constraints'],
-			},
-			{
-				text: 'In ESs, chromosomes representation:\n1. Can be any of the following: binary strings, integer strings, real-valued vectors, permutations\n2. Can be integer strings or real-valued vectors\n3. Uses only real-valued vectors\n4. Does not influences the recombination operator\n5. Is determined by the particular problem to be solved\n6. Influences the crossover operator\n7. Influences the survivors selection mechanism',
-				answers: ['3, 4', '2, 4, 5, 6', '1, 3, 4', '2, 4, 5', '1, 7'],
-				correct: ['3, 4'],
-			},
-			{
-				text: 'Is it possible to represent a real number as an arithmetic binary string genotype?',
-				answers: ['No, the binary representation of real numbers is an algebraic binary string.', 'no, real numbers cannot be represented as binary strings.', 'yes, but the representation depends on the problem to be solved (the solution space).', 'no, real number are binary represented as simple precision floating point.', 'no, real number are binary represented as double precision floating point.'],
-				correct: ['yes, but the representation depends on the problem to be solved (the solution space).'],
-			},
-			{
-				text: 'Which of the following is not a specific element of the canonical genetic algorithm:',
-				answers: ['using a low probability for crossover operation', 'none of the elements named here is specific for the canonical genetic algorithm', 'representation with vectors of real numbers', 'selection of the best individuals to form the next generation', 'using a high probability for the mutation operator'],
-				correct: ['none of the elements named here is specific for the canonical genetic algorithm'],
-			},
-			{
-				text: ' Canonical genetic algorithm:',
-				answers: ['there is no such thing as "canonical genetic algorithm".', 'none of the other answers is correct', 'does not allow changing its elements to solve other classes of problems', 'is the genetic algorithm proposed by Holland', 'is the mandatory genetic algorithm for solving optimization problems'],
-				correct: ['is the genetic algorithm proposed by Holland'],
-			},
-			{
-				text: 'In EAs, the mutation operates',
-				answers: ['only on the fittest individuals', 'after the crossover procedure', 'none of the other answers', 'after the search is over', 'only on the most unfit individuals'],
-				correct: ['after the crossover procedure'],
-			},
-			{
-				text: 'Which of the following is a population model?',
-				answers: ['steady-state model', 'fixed-size mode', 'Model with generations', 'Variable size model', 'unstable state model'],
-				correct: ['steady-state model'],
-			},
-			{
-				text: 'Which of the following is a disadvantage of using standard FPS selection probability distribution?',
-				answers: ['elimination of weak individuals', 'selection of best individuals', 'asymptotic convergence', 'possible premature convergence', 'slow convergence'],
-				correct: ['possible premature convergence'],
-			},
-			{
-				text: 'Which selection mechanism produces results that are closer to the calculated selection probability distribution?',
-				answers: ['simple roulette', 'SUS (Stochastic Universal Sampling)', 'tournament', 'they all produce equally close results', 'none'],
-				correct: ['SUS (Stochastic Universal Sampling)'],
-			},
-			{
-				text: 'The binary representation in GAs',
-				answers: ['does not use chromosomes having more than two identical alleles', 'is not allowed', 'does not involve recombination', 'does not involve mutation', 'uses specific variation operators'],
-				correct: ['uses specific variation operators'],
-			},
-			{
-				text: 'Deciding on a representation to be used in solving a problem through a genetic algorithm:',
-				answers: ['is a mandatory and very important step.', 'all other answers are correct', 'must take into account the constraints of the problem, if there are any.', 'is sometimes difficult.', 'depends on the problem to be solved, some representations being better suited than others.'],
-				correct: ['all other answers are correct'],
-			},
-			{
-				text: 'The one-point discrete recombination operator can be used with the following representation: ',
-				answers: ['integer arrays, binary arrays, real value arrays', 'real value arrays', 'permutations', 'integer arrays', 'binary arrays'],
-				correct: ['integer arrays, binary arrays, real value arrays'],
-			},
-			{
-				text: 'Let P be a dim-size population. The quality of P is given by:\na. the number of distinct individuals, regardless of the representation length;\nb. the number of distinct individuals, regardless of their qualities;\nc. the number of distinct fitness values in P;\nd. the parity of dim;\ne. the uniqueness of P.',
-				answers: ['c and e', 'a and c', 'd and e', 'a and e', 'c'],
-				correct: ['c'],
-			},
-			{
-				text: 'Let f:D={-2,-1,0,1,2,3} -> [0,5] be a function to be maximized. The simplest (less complex) method to compute a global maximum point involves:',
-				answers: ['the use of "Divide et Impera" method', 'none of the other answers', 'the use of backtracking technique', 'the use of hill climbing technique', 'the evaluation of each element in D and the selection of the best one'],
-				correct: ['the evaluation of each element in D and the selection of the best one'],
-			},
-			{
-				text: 'Let X=[ 6 1 8 10 5 7 9 3 4 2] and Y=[ 9 8 7 3 6 1 5 10 4 2 ] be a pair of parent permutations. Which one of the following couple of permutations results in case of applying the CX procedure?\nX=[  6  1  8 10 5  7  9    3  4  2 ]\nY=[  9  8  7   3  6  1  5 10  4  2 ]',
-				answers: ['C1=[8 7 10 5 1 9 3 4 2 6], C2=[2 9 1 8 3 6 7 5 10 4]', 'C1=[6 8 7 10 5 1 9 3 4 2 ], C2=[9 1 8 3 6 7 5 10 4 2 ]', 'C1=[6 7 8 10 5 1 9 3 4 2], C2=[ 9 8 1 3 6 7 5 10 4 2]', 'C1=Y, C2=X', 'C1=[2 6 7 8 10 5 1 9 3 4], C2=[2 8 1 3 6 7 5 10 4 9]'],
-				correct: ['C1=[6 8 7 10 5 1 9 3 4 2 ], C2=[9 1 8 3 6 7 5 10 4 2 ]'],
-			},
-			{
-				text: 'Let f:[0,1]-> R, f(x)=1.000.000+x*x be a fitness function (to be maximized).A suitable method used to calculate a global maximum point of the function f:\na. never uses parent selection mechanisms;\nb. can use the tournament selection or FPS;\nc. can use the tournament selection or sigma-scaling FPS;\nd. is always deterministic;\ne. is always stochastic.',
-				answers: ['c, d', 'a', 'c', 'c, e', 'b, c'],
-				correct: ['c'],
-			},
-			{
-				text: 'In GAs, the initial population is',
-				answers: ['none of the other answers', 'an output data', 'an input parameter', 'randomly generated at the beginning of the search', 'computer at each iteration'],
-				correct: ['randomly generated at the beginning of the search'],
-			},
-			{
-				text: 'Which of the following steps of evolutionary algorithms can be determinist?',
-				answers: ['Parents selection', 'Initial population selection', 'Selection of parents from the parents pool', 'Application of the mutation operator', 'Next generation selection'],
-				correct: ['Next generation selection'],
-			},
-			{
-				text: 'In EAs, the selection benefits',
-				answers: ['each individual', 'the end of the search process', 'none of the other answers', 'the fittest individuals', 'the most unfit individual'],
-				correct: ['the fittest individuals'],
-			},
-			{
-				text: 'How many times do we have to spin the roulette arm to execute the entire selection process, for a population with tz chromosomes?',
-				answers: ['tz/2 times', '10 times', '2*tz times', 'once', 'tz times'],
-				correct: ['tz times'],
-			},
-			{
-				text: 'How many times do we have to spin the multi-arm roulette to execute the entire selection process for a population with k individuals?',
-				answers: ['2*k times', 'k times', 'once', 'k/2 times', 'there is no multi-arm roulette'],
-				correct: ['once'],
-			},
-			{
-				text: 'In a chromosome, a "gene" denotes:',
-				answers: ['the position of an element in a chromosome', 'a group of values in a chromosome with close meaning', 'a group of positions in a chromosome that store information with close meaning', 'the value of an element in a chromosome', '"gene" is synonym with "chromosome"'],
-				correct: ['the position of an element in a chromosome'],
-			},
-			{
-				text: 'In hillclimbing algorithm, in order to guarantee finding an optimal solution:',
-				answers: ['multiple start points are used', 'start points must be conveniently chosen', 'the neighboring point with the highest fitness is chosen', 'hilclimbing always finds the optimal solution', 'an optimal solution cannot be guaranteed'],
-				correct: ['an optimal solution cannot be guaranteed'],
-			},
-		];
+<body class="transition-colors duration-300 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div id="root"></div>
 
-		const shuffle = (array) => {
-			for (let i = array.length - 1; i > 0; i--) {
-				const j = Math.floor(Math.random() * (i + 1));
-				[array[i], array[j]] = [array[j], array[i]];
-			}
-			return array;
-		};
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+        const APP_DATA_VERSION = 'schelet-master-2026-12-14-1';
+        const fetchJson = (path) => fetch(`${path}?v=${encodeURIComponent(APP_DATA_VERSION)}`, { cache: 'no-store' }).then(res => res.json());
+        const LANGUAGE_OPTIONS = {
+            ro: { label: 'Romana', short: 'RO', subtitle: 'Seturile romanesti curente' },
+            en: { label: 'English', short: 'EN', subtitle: 'Translated MCQ sets' }
+        };
 
-		shuffle(questions);
-		questions.forEach((question) => shuffle(question.answers));
+        // --- 1. DATA INPUT ---
+        // NOTE: Data is now loaded from external JSON files in data/ directory
+        // The following arrays are kept for reference but commented out
 
-		const form = document.getElementById('quizForm');
-		const buttonsDiv = document.querySelector('.buttons');
+        // --- 2. LOGICĂ PROCESARE ---
 
-		questions.forEach((question, index) => {
-			const fieldset = document.createElement('fieldset');
-			const legend = document.createElement('legend');
-			legend.textContent = question.text;
-			fieldset.appendChild(legend);
+        // Helper to calculate score for a single question based on new rules
+        const calculatePointsForQuestion = (question, userAnswers, totalQuestions) => {
+            if (!question || !totalQuestions) return 0;
 
-			if (question.image) {
-				const img = document.createElement('img');
-				img.src = question.image;
-				img.alt = "If the image doesn't render, make sure there is an images folder with the referenced files.";
-				img.style.maxWidth = '100%';
-				img.style.marginBottom = '10px';
-				fieldset.appendChild(img);
-			}
+            // Handle potentially undefined userAnswers (if skipping question)
+            const safeUserAnswers = userAnswers || [];
 
-			const inputType = question.correct.length === 1 ? 'radio' : 'checkbox';
+            const totalCorrect = question.correctAnswers.length;
 
-			if (typeof question.correct === 'string') {
-				question.correct = [question.correct];
-			}
+            // Max possible score per test is 5.0
+            // Value of one question = 5.0 / Total Questions
+            const maxQuestionScore = 5.0 / totalQuestions;
 
-			question.answers.forEach((answer) => {
-				const label = document.createElement('label');
-				const input = document.createElement('input');
-				input.type = inputType;
-				input.name = 'question' + index;
-				input.value = answer;
-				label.appendChild(input);
-				label.appendChild(document.createTextNode(' ' + answer));
-				fieldset.appendChild(label);
-				fieldset.appendChild(document.createElement('br'));
-			});
+            // SPECIAL CASE: If NO answers are correct, user MUST select NOTHING to get points.
+            if (totalCorrect === 0) {
+                // If user selected nothing (empty array), they are correct
+                if (safeUserAnswers.length === 0) {
+                    return maxQuestionScore;
+                } else {
+                    // If user selected something, it's wrong.
+                    // Score is 0 (or penalty, but logically 0 fits best for "completely wrong premise")
+                    return 0;
+                }
+            }
 
-			form.insertBefore(fieldset, buttonsDiv);
-		});
+            const valuePerCorrect = maxQuestionScore / totalCorrect;
+            // Penalty is 20% of the specific question's value (ratio maintained from 0.1/0.5)
+            const penalty = maxQuestionScore * 0.2;
 
-		const submitQuiz = () => {
-			let correctAnswers = 0;
-			questions.forEach((question, index) => {
-				const selected = document.querySelectorAll(`input[name="question${index}"]:checked`);
-				const fieldsets = document.querySelectorAll('fieldset');
-				const fieldset = fieldsets[index];
-				let selectedValues = Array.from(selected).map((input) => input.value);
-				let correctCount = question.correct.length;
+            let correctSelections = 0;
+            let wrongSelections = 0;
 
-				let allCorrect = question.correct.every((answer) => selectedValues.includes(answer)) && selectedValues.length === correctCount;
+            safeUserAnswers.forEach(id => {
+                if (question.correctAnswers.includes(id)) correctSelections++;
+                else wrongSelections++;
+            });
 
-				const labels = fieldset.querySelectorAll('label');
-				labels.forEach((label) => {
-					const input = label.querySelector('input');
-					if (!input) return;
-					const isCorrect = question.correct.includes(input.value);
-					const isChecked = input.checked;
+            const rawScore = (correctSelections * valuePerCorrect) - (wrongSelections * penalty);
+            return Math.max(0, rawScore);
+        };
 
-					if (isCorrect && isChecked) {
-						label.classList.add('correct');
-						label.innerHTML += ' &#10004;';
-					} else if (isCorrect && !isChecked) {
-						label.classList.add('unselected-correct');
-						label.innerHTML += ' &#10004; (correct answer)';
-					} else if (!isCorrect && isChecked) {
-						label.classList.add('incorrect');
-						label.innerHTML += ' &#10008;';
-					}
-					input.disabled = true;
-				});
+        /**
+         * getUnitConfig - Generate chapter/unit selection options for a question set
+         *
+         * This function is now DATA-DRIVEN - it reads from config and allQuestionData
+         * instead of having hardcoded chapter definitions.
+         *
+         * @param {string} setId - The question set ID (e.g., 'previous', 'generated', 'book')
+         * @param {Object} config - The config object loaded from config.json
+         * @param {Object} allQuestionData - The question data loaded from JSON files
+         * @returns {Array} Array of unit options with id, label, sub, min, max
+         */
+        const getQuestionList = (rawData) => {
+            if (!rawData) return [];
+            if (Array.isArray(rawData)) {
+                if (rawData.length === 1 && rawData[0] && Array.isArray(rawData[0].questions)) {
+                    return rawData[0].questions;
+                }
+                return rawData;
+            }
+            if (Array.isArray(rawData.questions)) return rawData.questions;
+            return [];
+        };
 
-				if (allCorrect) {
-					correctAnswers++;
-				}
-			});
-			alert('You got ' + correctAnswers + ' out of ' + questions.length + ' correct.');
-		};
+        const getConfiguredSetIds = (config) => {
+            const ordered = Array.isArray(config?.displayOrder) ? config.displayOrder : [];
+            return ordered.filter(setId => config?.sets?.[setId]);
+        };
 
-		const about = () => {
-			alert('All purpose form created by tudor &#129315;');
-		};
-	</script>
+        const getUnitConfig = (setId, config, allQuestionData) => {
+            // Get the configuration for this set
+            const setConfig = config?.sets?.[setId];
+            if (!setConfig) {
+                console.warn(`No config found for set: ${setId}`);
+                return [];
+            }
+
+            // Get the actual question data to calculate totals
+            const rawData = allQuestionData?.[setId];
+            if (!rawData) {
+                console.warn(`No data found for set: ${setId}`);
+                return [];
+            }
+
+            const questions = getQuestionList(rawData);
+            const totalQuestions = questions.length;
+
+            // Always include "All" option as first choice
+            const units = [{
+                id: 'all',
+                label: setConfig.displayName,
+                sub: `Complete Set (1-${totalQuestions})`,
+                min: 1,
+                max: totalQuestions
+            }];
+
+            // Add chapter options if this set has chapters defined
+            if (setConfig.chapters && setConfig.chapters.length > 0) {
+                setConfig.chapters.forEach(ch => {
+                    units.push({
+                        id: ch.id,
+                        label: ch.label,
+                        sub: `Questions ${ch.range[0]}-${ch.range[1]}`,
+                        min: ch.range[0],
+                        max: ch.range[1]
+                    });
+                });
+            }
+
+            return units;
+        };
+
+        /**
+         * shuffleArray - Fisher-Yates shuffle algorithm
+         * Creates a new randomized copy of the array (doesn't modify original)
+         */
+        const shuffleArray = (array) => {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        };
+
+        // ╔═══════════════════════════════════════════════════════════════════════════════╗
+        // ║                    ENHANCED RANDOMIZATION SYSTEM                              ║
+        // ║                                                                               ║
+        // ║  This system tracks which questions you've seen and prioritizes showing      ║
+        // ║  you NEW questions first. This means better variety, especially when         ║
+        // ║  selecting smaller samples (like 10 questions at a time).                    ║
+        // ║                                                                               ║
+        // ║  HOW IT WORKS:                                                                ║
+        // ║  1. Questions you've seen are stored in localStorage (persists across        ║
+        // ║     sessions)                                                                ║
+        // ║  2. When selecting questions, unseen questions are prioritized               ║
+        // ║  3. If all questions have been seen, it starts from the "oldest seen"        ║
+        // ║  4. Each set and chapter has its own independent history                     ║
+        // ║                                                                               ║
+        // ║  TO CLEAR HISTORY: Call clearQuestionHistory('setId') in browser console     ║
+        // ║  Example: clearQuestionHistory('generated_ch1')                              ║
+        // ╚═══════════════════════════════════════════════════════════════════════════════╝
+
+        /**
+         * getQuestionHistory - Retrieve list of recently seen question IDs
+         * 
+         * @param {string} historyKey - Unique key combining set and part (e.g., 'generated_ch1')
+         * @returns {Array} Array of question IDs that were recently shown
+         */
+        const getQuestionHistory = (historyKey) => {
+            const storageKey = `quiz_history_${historyKey}`;
+            try {
+                const stored = localStorage.getItem(storageKey);
+                return stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                console.warn('Failed to load question history:', e);
+                return [];
+            }
+        };
+
+        /**
+         * saveQuestionHistory - Store list of seen question IDs
+         * 
+         * @param {string} historyKey - Unique key combining set and part
+         * @param {Array} history - Array of question IDs
+         * @param {number} maxSize - Maximum history size (prevents infinite growth)
+         */
+        const saveQuestionHistory = (historyKey, history, maxSize = 300) => {
+            const storageKey = `quiz_history_${historyKey}`;
+            try {
+                // Only keep the most recent N questions to prevent localStorage bloat
+                const trimmed = history.slice(-maxSize);
+                localStorage.setItem(storageKey, JSON.stringify(trimmed));
+            } catch (e) {
+                console.warn('Failed to save question history:', e);
+            }
+        };
+
+        /**
+         * clearQuestionHistory - Reset history for a specific set/chapter
+         * 
+         * Call this in browser console if you want to "start fresh":
+         * Example: clearQuestionHistory('generated_all')
+         * 
+         * @param {string} historyKey - The history key to clear
+         */
+        const clearQuestionHistory = (historyKey) => {
+            localStorage.removeItem(`quiz_history_${historyKey}`);
+            console.log(`Cleared history for: ${historyKey}`);
+        };
+
+        /**
+         * selectQuestionsWithHistory - Smart question selection that maximizes variety
+         * 
+         * ALGORITHM:
+         * 1. Load history of previously seen questions
+         * 2. Split pool into "fresh" (never seen) and "seen" (in history)
+         * 3. Take from fresh questions first (shuffled for randomness)
+         * 4. If need more, take from seen (oldest first, to maximize time between repeats)
+         * 5. Final shuffle of selected questions for presentation order
+         * 6. Update history with newly selected questions
+         * 
+         * RESULT: You won't see the same questions until you've gone through most/all
+         * of the available questions. Much better variety at small sample sizes!
+         * 
+         * @param {Array} pool - Available questions to choose from
+         * @param {number} count - How many questions to select
+         * @param {string} historyKey - Unique key for tracking (e.g., 'generated_ch1')
+         * @returns {Array} Selected questions in randomized order
+         */
+        const selectQuestionsWithHistory = (pool, count, historyKey) => {
+            if (!pool || pool.length === 0) return [];
+
+            const safeCount = Math.min(count, pool.length);
+            const history = getQuestionHistory(historyKey);
+            const historySet = new Set(history);
+
+            // Split pool into fresh (unseen) and seen questions
+            const fresh = pool.filter(q => !historySet.has(q.id));
+            const seen = pool.filter(q => historySet.has(q.id));
+
+            // Sort seen questions by their position in history
+            // Lower index = seen longer ago = should be prioritized for repeat
+            seen.sort((a, b) => {
+                const posA = history.indexOf(a.id);
+                const posB = history.indexOf(b.id);
+                return posA - posB; // Oldest first
+            });
+
+            let selected = [];
+
+            // PRIORITY 1: Take from fresh pool (shuffle for randomness within fresh)
+            if (fresh.length > 0) {
+                const shuffledFresh = shuffleArray(fresh);
+                const fromFresh = shuffledFresh.slice(0, safeCount);
+                selected.push(...fromFresh);
+            }
+
+            // PRIORITY 2: If need more, take oldest seen questions
+            if (selected.length < safeCount && seen.length > 0) {
+                const remaining = safeCount - selected.length;
+                // Take oldest seen, then shuffle them for variety in presentation
+                const oldestSeen = seen.slice(0, remaining);
+                const shuffledOldest = shuffleArray(oldestSeen);
+                selected.push(...shuffledOldest);
+            }
+
+            // Final shuffle of the entire selection for presentation order
+            selected = shuffleArray(selected);
+
+            // Update history with newly selected question IDs
+            const newHistory = [...history, ...selected.map(q => q.id)];
+            saveQuestionHistory(historyKey, newHistory);
+
+            return selected;
+        };
+
+        function processQuestions(rawData, quizOptions) {
+            const shouldShuffle = !quizOptions || quizOptions.shuffleAnswers !== false;
+            const normalizeImages = (images) => (Array.isArray(images) ? images : [])
+                .map((image, index) => {
+                    if (typeof image === 'string') return { src: image, alt: `Question image ${index + 1}` };
+                    return {
+                        src: String(image?.src || '').trim(),
+                        alt: String(image?.alt || `Question image ${index + 1}`).trim()
+                    };
+                })
+                .filter(image => image.src);
+
+            const questions = getQuestionList(rawData);
+            return questions
+                .filter(q => q && q.question && q.answers)
+                .map(q => {
+                const rawAnswers = Array.isArray(q.answers)
+                    ? q.answers
+                    : Object.entries(q.answers).map(([key, text]) => ({
+                        text: `${key}) ${text}`,
+                        isCorrect: Array.isArray(q.correct) && q.correct.includes(key)
+                    }));
+
+                const normalizedAnswers = rawAnswers
+                    .map((ans) => {
+                        const cleanText = String(ans.text || '').replace(/^[a-zA-Z]\)\s*/, '').trim();
+                        return { text: cleanText, isCorrect: Boolean(ans.isCorrect), images: normalizeImages(ans.images) };
+                    })
+                    .filter(ans => (ans.text && !/^[,.;:"'`]+$/.test(ans.text)) || ans.images.length);
+
+                const options = (shouldShuffle ? shuffleArray(normalizedAnswers) : normalizedAnswers)
+                    .map((ans, index) => ({
+                        id: String.fromCharCode(97 + index),
+                        text: ans.text,
+                        isCorrect: ans.isCorrect,
+                        images: ans.images
+                    }));
+
+                const correctAnswers = options.filter(o => o.isCorrect).map(o => o.id);
+
+                if (options.length < 1 || correctAnswers.length === 0) return null;
+
+                return {
+                    id: q.id,
+                    text: q.question,
+                    images: normalizeImages(q.images),
+                    options: options,
+                    correctAnswers: correctAnswers,
+                    isMultiple: correctAnswers.length > 1,
+                    code: typeof q.code === 'string' && q.code.trim() ? q.code : null,
+                    explanation: typeof q.explanation === 'string' && q.explanation.trim() ? q.explanation : null,
+                    category: q.category || q.src || null,
+                    source: q.source || null
+                };
+            }).filter(Boolean);
+        }
+
+        function isValidProcessedQuestion(question) {
+            if (!question || typeof question.text !== 'string' || !question.text.trim()) return false;
+            if (!Array.isArray(question.options) || question.options.length < 1) return false;
+            if (!Array.isArray(question.correctAnswers) || question.correctAnswers.length === 0) return false;
+
+            const optionIds = new Set();
+            return question.options.every(opt => {
+                if (!opt || typeof opt.id !== 'string' || optionIds.has(opt.id)) return false;
+                optionIds.add(opt.id);
+                if (typeof opt.text !== 'string') return false;
+                const text = opt.text.trim();
+                if (!text || /^[,.;:"'`]+$/.test(text)) return false;
+                return true;
+            }) && question.correctAnswers.every(id => optionIds.has(id));
+        }
+
+        function isValidSavedSession(sess) {
+            return (
+                sess &&
+                sess.dataVersion === APP_DATA_VERSION &&
+                Array.isArray(sess.activeQuestions) &&
+                sess.activeQuestions.length > 0 &&
+                sess.activeQuestions.every(isValidProcessedQuestion)
+            );
+        }
+
+        // --- 3. UI COMPONENTS ---
+
+        function ThemeToggle({ isDark, toggleTheme }) {
+            return (
+                <button
+                    onClick={toggleTheme}
+                    className="fixed top-3 right-3 z-50 p-2 rounded-full bg-white dark:bg-gray-800 text-gray-600 dark:text-yellow-400 shadow-md border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform"
+                    title={isDark ? "Light Mode" : "Dark Mode"}
+                >
+                    <i className={`ph-fill ${isDark ? 'ph-sun' : 'ph-moon'} text-xl`}></i>
+                </button>
+            );
+        }
+
+        function ExitButton({ onExit }) {
+            return (
+                <button
+                    onClick={onExit}
+                    className="fixed top-3 left-3 z-50 p-2 rounded-full bg-white dark:bg-gray-800 text-red-500 shadow-md border border-gray-200 dark:border-gray-700 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                    title="Exit to Menu"
+                >
+                    <i className="ph-bold ph-x text-xl"></i>
+                </button>
+            );
+        }
+
+        function QuestionCard({ question, index, selectedOptions, onSelect, showFeedback, score, mode = 'exam', quizOptions }) {
+            if (!question) return null;
+
+            const currentSelection = selectedOptions || [];
+
+            return (
+                <div className={`p-4 md:p-5 rounded-xl shadow-sm border transition-all duration-200 ${mode === 'practice'
+                    ? 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 mb-4'
+                    : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 flex flex-col h-full'
+                    }`}>
+                    <div className="mb-3">
+                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <span className="inline-block px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 text-[10px] font-bold rounded uppercase tracking-wide">
+                                Question {index + 1}
+                            </span>
+                            <span className="text-[10px] text-gray-400 dark:text-gray-500">ID: {question.id}</span>
+                            {question.category && (
+                                <span className="inline-block px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] font-bold rounded uppercase tracking-wide" title={question.source || undefined}>
+                                    {question.category}
+                                </span>
+                            )}
+                            {question.isMultiple && (
+                                <span className="inline-block px-1.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-200 text-[10px] font-bold rounded uppercase tracking-wide flex items-center gap-1">
+                                    <i className="ph-bold ph-check-square"></i>
+                                    Multiple Answers
+                                </span>
+                            )}
+                            {showFeedback && typeof score === 'number' && (
+                                <span className={`inline-block px-1.5 py-0.5 text-[10px] font-bold rounded uppercase tracking-wide border ${score > 0 ? 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800' : 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800'
+                                    }`}>
+                                    {Number(score).toFixed(3).replace(/\.?0+$/, '')} pts
+                                </span>
+                            )}
+                        </div>
+                        <h2 className="text-base md:text-lg font-bold text-gray-800 dark:text-gray-100 leading-tight whitespace-pre-wrap">
+                            {question.text}
+                        </h2>
+                        {Array.isArray(question.images) && question.images.length > 0 && (
+                            <div className="mt-3 space-y-3">
+                                {question.images.map((image, imageIndex) => (
+                                    <img
+                                        key={`${question.id}-image-${imageIndex}`}
+                                        src={image.src}
+                                        alt={image.alt || `Question ${index + 1} image ${imageIndex + 1}`}
+                                        className="max-w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white object-contain"
+                                        loading="lazy"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                        {question.code && (
+                            <pre className="mt-3 p-3 bg-gray-900 dark:bg-black/60 text-gray-100 text-xs rounded-lg overflow-x-auto font-mono leading-relaxed whitespace-pre border border-gray-700">{question.code}</pre>
+                        )}
+                    </div>
+
+                    <div className="space-y-2 flex-grow">
+                        {question.options.map((opt) => {
+                            let btnClass = "relative w-full p-3 text-left rounded-lg border transition-all duration-200 flex items-start gap-3 group ";
+
+                            const isSelected = currentSelection.includes(opt.id);
+                            const isCorrect = question.correctAnswers.includes(opt.id);
+
+                            if (showFeedback) {
+                                if (isCorrect) {
+                                    if (isSelected) {
+                                        btnClass += "bg-green-50 dark:bg-green-900/20 border-green-500 text-green-900 dark:text-green-300";
+                                    } else {
+                                        btnClass += "bg-white dark:bg-gray-800 border-green-400 border-dashed text-gray-500 dark:text-gray-400";
+                                    }
+                                } else if (isSelected && !isCorrect) {
+                                    btnClass += "bg-red-50 dark:bg-red-900/20 border-red-500 text-red-900 dark:text-red-300";
+                                } else {
+                                    btnClass += "bg-gray-50 dark:bg-gray-800/50 border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-500 opacity-60";
+                                }
+                            } else {
+                                if (isSelected) {
+                                    btnClass += "bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-900 dark:text-blue-100 shadow-sm ring-1 ring-blue-500/20";
+                                } else {
+                                    btnClass += "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700";
+                                }
+                            }
+
+                            return (
+                                <button
+                                    key={opt.id}
+                                    onClick={() => onSelect(opt.id, question.isMultiple)}
+                                    disabled={showFeedback && mode === 'exam'}
+                                    className={btnClass}
+                                >
+                                    <div className={`flex-shrink-0 w-6 h-6 flex items-center justify-center text-xs font-bold border transition-colors ${question.isMultiple ? 'rounded-md' : 'rounded-full'
+                                        } ${showFeedback && isCorrect && isSelected ? 'bg-green-500 text-white border-green-500' :
+                                            showFeedback && isSelected && !isCorrect ? 'bg-red-500 text-white border-red-500' :
+                                                showFeedback && isCorrect && !isSelected ? 'bg-white text-green-500 border-green-500 border-dashed' :
+                                                    isSelected ? 'bg-blue-600 text-white border-blue-600' :
+                                                        'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 border-gray-300 dark:border-gray-600'
+                                        }`}>
+                                        {question.isMultiple && isSelected && <i className="ph-bold ph-check text-[10px]"></i>}
+                                        {!question.isMultiple && isSelected && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                                        {!isSelected && <span className="text-[10px]">{opt.id.toUpperCase()}</span>}
+                                    </div>
+                                    <span className="mt-0.5 flex-grow font-medium text-sm leading-snug">
+                                        {opt.text && <span className="block">{opt.text}</span>}
+                                        {Array.isArray(opt.images) && opt.images.length > 0 && (
+                                            <span className="mt-2 block space-y-2">
+                                                {opt.images.map((image, imageIndex) => (
+                                                    <img
+                                                        key={`${opt.id}-image-${imageIndex}`}
+                                                        src={image.src}
+                                                        alt={image.alt || `Option ${opt.id.toUpperCase()} image ${imageIndex + 1}`}
+                                                        className="max-w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white object-contain"
+                                                        loading="lazy"
+                                                    />
+                                                ))}
+                                            </span>
+                                        )}
+                                    </span>
+
+                                    {showFeedback && (
+                                        <div className="w-5 flex-shrink-0 self-center">
+                                            {isCorrect && <i className="ph-fill ph-check-circle text-green-500 text-xl"></i>}
+                                            {isSelected && !isCorrect && <i className="ph-fill ph-x-circle text-red-500 text-xl"></i>}
+                                        </div>
+                                    )}
+                                </button>
+                            )
+                        })}
+                    </div>
+                    {showFeedback && quizOptions?.showExplanation && question.explanation && (
+                        <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg text-xs text-blue-900 dark:text-blue-200 leading-relaxed whitespace-pre-wrap">
+                            <span className="font-bold block mb-1"><i className="ph-bold ph-lightbulb"></i> Explicație</span>
+                            {question.explanation}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // --- 4. SCREENS ---
+
+        function SetupGuidePanel({ side }) {
+            const isLeft = side === 'left';
+            const items = isLeft ? [
+                {
+                    icon: 'ph-number-circle-one',
+                    title: 'Choose what to study',
+                    text: 'Use Question Sets to select one source or combine multiple sets into one mixed quiz.'
+                },
+                {
+                    icon: 'ph-translate',
+                    title: 'Language switch',
+                    text: 'Romana and English load matching set files when translations or mirrors are available.'
+                },
+                {
+                    icon: 'ph-cards',
+                    title: 'Exam vs Practice',
+                    text: 'Exam shows one question at a time with Check/Next flow. Practice shows the full list and grades after submit.'
+                },
+                {
+                    icon: 'ph-dice-five',
+                    title: 'Question selection',
+                    text: 'Pick a preset, all available questions, or a custom amount. The site prioritizes unseen questions for variety.'
+                }
+            ] : [
+                {
+                    icon: 'ph-database',
+                    title: 'Main contents',
+                    text: 'Includes the SDD HTML test, Google Forms questions, verified Grile 1-4, and small starter sets.'
+                },
+                {
+                    icon: 'ph-check-circle',
+                    title: 'Correct Answers',
+                    text: 'Opens a searchable answer viewer where you can select sets and look up question text or answer text.'
+                },
+                {
+                    icon: 'ph-download-simple',
+                    title: 'Study Materials',
+                    text: 'Contains ordered PL/SQL theory, courses, seminars, exercise PDFs, and downloadable JSON question sets.'
+                },
+                {
+                    icon: 'ph-floppy-disk',
+                    title: 'Saved session',
+                    text: 'If you leave mid-quiz, the browser saves progress locally and offers Continue Previous Session.'
+                }
+            ];
+
+            return (
+                <aside className="w-full xl:sticky xl:top-6 text-left">
+                    <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur border border-gray-100 dark:border-gray-700 rounded-2xl shadow-xl p-5">
+                        <div className="flex items-center gap-2 mb-4">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isLeft ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300'}`}>
+                                <i className={`ph-bold ${isLeft ? 'ph-compass' : 'ph-books'} text-lg`}></i>
+                            </div>
+                            <div>
+                                <p className="text-[10px] uppercase tracking-[0.18em] font-black text-gray-400 dark:text-gray-500">{isLeft ? 'Quick Tutorial' : 'Contents Guide'}</p>
+                                <h2 className="text-sm font-black text-gray-800 dark:text-white">{isLeft ? 'How to use the site' : 'What the buttons open'}</h2>
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            {items.map((item) => (
+                                <div key={item.title} className="flex gap-3">
+                                    <div className="mt-0.5 w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                                        <i className={`ph-bold ${item.icon} text-gray-600 dark:text-gray-200 text-sm`}></i>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xs font-black text-gray-800 dark:text-gray-100">{item.title}</h3>
+                                        <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400 mt-0.5">{item.text}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+                            <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">
+                                Tip: for single-answer questions, click one option. For multi-answer questions, select every correct option before checking or submitting.
+                            </p>
+                        </div>
+                    </div>
+                </aside>
+            );
+        }
+
+        // SetupScreen - Now uses config and allQuestionData props for dynamic set management
+        // Props changed: difficulty -> currentSetId, setDifficulty -> setCurrentSetId
+        function SetupScreen({ totalPool, onStart, hasSavedSession, onResume, currentSetId, setCurrentSetId, config, allQuestionData, websiteConfig, language, setLanguage }) {
+            // Get config for current set to determine defaults
+            const setConfig = config?.sets?.[currentSetId];
+            const defaultCount = setConfig ? setConfig.defaultCount : 10;
+
+            const [selectedCount, setSelectedCount] = useState(defaultCount);
+            const [customCount, setCustomCount] = useState("");
+            const [isCustom, setIsCustom] = useState(false);
+            const [mode, setMode] = useState('exam');
+            const [selectedPart, setSelectedPart] = useState('all');
+            const [shuffleAnswers, setShuffleAnswers] = useState(() => localStorage.getItem('quiz_opt_shuffle') !== 'off');
+            const [showExplanation, setShowExplanation] = useState(() => localStorage.getItem('quiz_opt_explain') === 'on');
+            // Multi-set selection: track which sets are selected
+            const allSetIds = useMemo(() => getConfiguredSetIds(config), [config]);
+            const [selectedSets, setSelectedSets] = useState([currentSetId]);
+
+            // Get unit config dynamically from config
+            const unitConfig = useMemo(() => getUnitConfig(currentSetId, config, allQuestionData), [currentSetId, config, allQuestionData]);
+
+            // Calculate total available across all selected sets
+            const totalAvailable = useMemo(() => {
+                let total = 0;
+                selectedSets.forEach(setId => {
+                    total += getQuestionList(allQuestionData[setId]).length;
+                });
+                return total;
+            }, [selectedSets, allQuestionData]);
+
+            useEffect(() => {
+                if (!isCustom && totalAvailable > 0) {
+                    setSelectedCount(totalAvailable);
+                }
+            }, [totalAvailable, isCustom]);
+
+            // Reset selections when set changes
+            useEffect(() => {
+                setSelectedPart('all');
+                const cfg = config?.sets?.[currentSetId];
+                if (cfg) {
+                    setSelectedCount(cfg.defaultCount);
+                }
+                setSelectedSets(prev => {
+                    const validSelected = prev.filter(setId => allSetIds.includes(setId));
+                    if (validSelected.length > 0) return validSelected;
+                    if (prev.length === 0) return [];
+                    return allSetIds.includes(currentSetId) ? [currentSetId] : [];
+                });
+                setIsCustom(false);
+            }, [currentSetId, config, allSetIds]);
+
+            const toggleSet = (setId) => {
+                setSelectedSets(prev => {
+                    if (prev.includes(setId)) {
+                        return prev.filter(s => s !== setId);
+                    }
+                    return [...prev, setId];
+                });
+            };
+
+            const selectAllSets = () => setSelectedSets(allSetIds);
+            const clearSets = () => setSelectedSets([]);
+
+            const handleStart = () => {
+                let countToStart = selectedCount;
+                if (isCustom) {
+                    const val = parseInt(customCount);
+                    if (!val || val <= 0) return alert("Invalid number.");
+                    if (val > totalAvailable) return alert(`Max available: ${totalAvailable}`);
+                    countToStart = val;
+                } else {
+                    countToStart = Math.min(selectedCount, totalAvailable);
+                }
+                localStorage.setItem('quiz_opt_shuffle', shuffleAnswers ? 'on' : 'off');
+                localStorage.setItem('quiz_opt_explain', showExplanation ? 'on' : 'off');
+                onStart(countToStart, mode, selectedPart, selectedSets, { shuffleAnswers, showExplanation });
+            };
+
+            // Dynamic presets from config
+            const presetOptions = useMemo(() => {
+                const cfg = config?.sets?.[currentSetId];
+                if (!cfg || !cfg.presets) return [10, 20, 30];
+                return cfg.presets.map(p => {
+                    if (p === 'all') return totalAvailable;
+                    return p;
+                });
+            }, [currentSetId, totalAvailable]);
+
+            return (
+                <div className="min-h-screen p-4 xl:p-6 fade-in">
+                    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 xl:grid-cols-[minmax(230px,1fr)_minmax(420px,448px)_minmax(230px,1fr)] gap-4 xl:gap-6 items-start xl:pt-4">
+                    <div className="order-2 xl:order-1">
+                        <SetupGuidePanel side="left" />
+                    </div>
+                    <div className="order-1 xl:order-2 flex justify-center">
+                    <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-xl max-w-md w-full border border-gray-100 dark:border-gray-700 text-center">
+                        <div className="mb-5">
+                            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 mb-3">
+                                <i className="ph-fill ph-student text-2xl"></i>
+                            </div>
+                            <h1 className="text-xl font-bold text-gray-800 dark:text-white leading-tight">{websiteConfig?.title || 'Grile de Examen'}</h1>
+                            <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1">{websiteConfig?.subtitle || 'Grile de Examen'}</p>
+                        </div>
+
+                        <div className="mb-4 p-1 bg-gray-100 dark:bg-gray-700 rounded-xl flex gap-1">
+                            {Object.entries(LANGUAGE_OPTIONS).map(([langId, lang]) => (
+                                <button
+                                    key={langId}
+                                    type="button"
+                                    onClick={() => setLanguage(langId)}
+                                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${language === langId
+                                        ? 'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-300 shadow-sm'
+                                        : 'text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-white'
+                                        }`}
+                                >
+                                    <span className="block">{lang.label}</span>
+                                    <span className="block text-[9px] font-medium opacity-70">{lang.subtitle}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        {hasSavedSession && (
+                            <button onClick={onResume} className="w-full mb-4 py-3 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-md flex items-center justify-center gap-2 animate-pulse">
+                                <i className="ph-bold ph-arrow-u-up-left"></i>
+                                <span>Continue Previous Session</span>
+                            </button>
+                        )}
+
+                        {websiteConfig?.links?.youtube && (
+                            <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <a href={websiteConfig.links.youtube} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 hover:border-red-200 dark:hover:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/10 text-gray-700 dark:text-gray-200 hover:text-red-700 dark:hover:text-red-400 text-xs font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 group">
+                                    <i className="ph-bold ph-youtube-logo text-red-500 text-lg group-hover:scale-110 transition-transform"></i>
+                                    <span>View Theory (YouTube)</span>
+                                </a>
+                                <a href="answers.html" className="w-full py-2.5 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700/50 hover:bg-green-100 dark:hover:bg-green-900/30 text-green-800 dark:text-green-200 text-xs font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 group">
+                                    <i className="ph-bold ph-check-circle text-green-500 text-lg group-hover:scale-110 transition-transform"></i>
+                                    <span>Correct Answers</span>
+                                </a>
+                                <a href="materials.html" className="w-full py-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-800 dark:text-amber-200 text-xs font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 group">
+                                    <i className="ph-bold ph-download-simple text-amber-500 text-lg group-hover:scale-110 transition-transform"></i>
+                                    <span>Study Materials</span>
+                                </a>
+                            </div>
+                        )}
+
+                        <div className="space-y-4">
+                            {/* Question Set Checkboxes - Multi-select */}
+                            <div className="text-left">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide ml-1 block mb-2">
+                                    Question Sets <span className="font-normal text-gray-400 normal-case">(select multiple to combine)</span>
+                                </label>
+                                <div className="flex gap-2 mb-2">
+                                    <button type="button" onClick={selectAllSets} className="flex-1 py-1.5 rounded-lg border border-blue-500/40 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-[10px] font-bold">
+                                        Select all
+                                    </button>
+                                    <button type="button" onClick={clearSets} className="flex-1 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-[10px] font-bold">
+                                        Clear
+                                    </button>
+                                </div>
+                                <div className="grid grid-cols-1 gap-1.5 max-h-52 overflow-y-auto pr-1">
+                                    {config.displayOrder.map(setId => {
+                                        const setCfg = config.sets[setId];
+                                        const data = allQuestionData[setId];
+                                        const count = getQuestionList(data).length;
+                                        const isSelected = selectedSets.includes(setId);
+
+                                        return (
+                                            <button
+                                                key={setId}
+                                                onClick={() => toggleSet(setId)}
+                                                className={`p-2.5 rounded-lg border text-left transition-all flex items-center gap-3 ${isSelected
+                                                    ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 ring-1 ring-blue-500/20'
+                                                    : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500'
+                                                    }`}
+                                            >
+                                                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${isSelected
+                                                    ? 'bg-blue-600 border-blue-600'
+                                                    : 'border-gray-300 dark:border-gray-600'
+                                                    }`}>
+                                                    {isSelected && <i className="ph-bold ph-check text-white text-xs"></i>}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <div className={`text-xs font-bold ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-700 dark:text-gray-200'}`}>
+                                                        <i className={`ph-bold ${setCfg.icon} mr-1`}></i>
+                                                        {setCfg.displayName}
+                                                    </div>
+                                                    <div className="text-[10px] text-gray-500 dark:text-gray-400">{count} questions</div>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-1.5 ml-1">
+                                    {selectedSets.length} set{selectedSets.length !== 1 ? 's' : ''} selected — {totalAvailable} total questions
+                                </div>
+                            </div>
+
+                            {/* Work Mode */}
+                            <div className="text-left">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide ml-1 block mb-2">Work Mode</label>
+                                <div className="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-lg">
+                                    <button onClick={() => setMode('exam')} className={`flex-1 py-2 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mode === 'exam' ? 'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-300 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}`}>
+                                        <i className="ph-bold ph-cards"></i> Exam
+                                    </button>
+                                    <button onClick={() => setMode('practice')} className={`flex-1 py-2 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mode === 'practice' ? 'bg-white dark:bg-gray-600 text-green-600 dark:text-green-300 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}`}>
+                                        <i className="ph-bold ph-list-checks"></i> Practice
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Quiz options */}
+                            <div className="text-left">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide ml-1 block mb-2">Opțiuni</label>
+                                <button type="button" onClick={() => setShuffleAnswers(v => !v)} className={`w-full mb-1.5 p-2.5 rounded-lg border text-left text-xs font-bold flex items-center justify-between transition-all ${shuffleAnswers ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-700 dark:text-blue-300' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                                    <span><i className="ph-bold ph-shuffle mr-1.5"></i>Amestecă răspunsurile</span>
+                                    <span className={`w-9 h-5 rounded-full relative transition-colors flex-shrink-0 ${shuffleAnswers ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}`}><span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${shuffleAnswers ? 'left-[18px]' : 'left-0.5'}`}></span></span>
+                                </button>
+                                <button type="button" onClick={() => setShowExplanation(v => !v)} className={`w-full p-2.5 rounded-lg border text-left text-xs font-bold flex items-center justify-between transition-all ${showExplanation ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-500 text-amber-700 dark:text-amber-300' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                                    <span><i className="ph-bold ph-lightbulb mr-1.5"></i>Arată explicația după răspuns</span>
+                                    <span className={`w-9 h-5 rounded-full relative transition-colors flex-shrink-0 ${showExplanation ? 'bg-amber-500' : 'bg-gray-300 dark:bg-gray-600'}`}><span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${showExplanation ? 'left-[18px]' : 'left-0.5'}`}></span></span>
+                                </button>
+                            </div>
+
+                            {/* Number of Questions */}
+                            <div className="text-left">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide ml-1 block mb-2">Number of Questions <span className="font-normal text-gray-400 normal-case">(Available: {totalAvailable})</span></label>
+                                <div className="grid grid-cols-4 gap-2 mb-2">
+                                    {presetOptions.map(num => (
+                                        <button key={num} onClick={() => { setSelectedCount(num); setIsCustom(false); }} disabled={num > totalAvailable} className={`py-2 rounded-lg border text-xs font-bold transition-all ${!isCustom && selectedCount === num ? 'bg-blue-600 border-blue-600 text-white' : num > totalAvailable ? 'bg-gray-50 dark:bg-gray-800 border-gray-100 dark:border-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
+                                            {num}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="flex gap-2">
+                                    <button onClick={() => { setSelectedCount(totalAvailable); setIsCustom(false); }} className={`flex-1 py-2 rounded-lg border text-xs font-bold transition-all ${!isCustom && selectedCount === totalAvailable ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
+                                        All ({totalAvailable})
+                                    </button>
+                                    <div onClick={() => setIsCustom(true)} className={`flex-1 flex items-center border rounded-lg px-2 transition-all ${isCustom ? 'border-blue-600 ring-1 ring-blue-100 dark:ring-blue-900 bg-white dark:bg-gray-800' : 'border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700'}`}>
+                                        <input type="number" placeholder="Custom" value={customCount} onChange={(e) => setCustomCount(e.target.value)} onFocus={() => setIsCustom(true)} className="w-full bg-transparent outline-none text-xs font-bold text-center text-gray-800 dark:text-white placeholder-gray-400" min="1" max={totalAvailable} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onClick={handleStart} disabled={selectedSets.length === 0 || totalAvailable === 0} className="w-full mt-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-200/50 dark:shadow-none transform transition active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span>Start New Quiz</span>
+                            <i className="ph-bold ph-caret-right"></i>
+                        </button>
+                        <a href="adauga.html" className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                            <i className="ph-bold ph-plus-circle"></i> Adaugă materii / întrebări noi
+                        </a>
+                    </div>
+                    </div>
+                    <div className="order-3">
+                        <SetupGuidePanel side="right" />
+                    </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Exam Mode: One Question at a Time, Multi-select, Check -> Next flow
+        function ExamModeScreen({ questions, currentIdx, answers, onAnswer, onNext, onExit, quizOptions }) {
+            const [isChecked, setIsChecked] = useState(false);
+
+            useEffect(() => {
+                setIsChecked(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, [currentIdx]);
+
+            if (!questions || questions.length === 0) return <div>Loading...</div>;
+            const currentQ = questions[currentIdx];
+            if (!currentQ) return <div>Error loading question.</div>;
+
+            const isAnswered = answers[currentQ.id] && answers[currentQ.id].length > 0;
+            // Pass total questions count for correct weighting
+            // Safe to pass answers[currentQ.id] even if undefined, function handles it
+            const currentPoints = isChecked ? calculatePointsForQuestion(currentQ, answers[currentQ.id], questions.length) : 0;
+
+            const progress = ((currentIdx + 1) / questions.length) * 100;
+
+            const handleAction = () => {
+                if (!isChecked) {
+                    setIsChecked(true);
+                } else {
+                    onNext();
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col max-w-xl mx-auto p-4 fade-in pb-20">
+                    <ExitButton onExit={onExit} />
+
+                    <div className="sticky top-0 z-10 bg-gray-50 dark:bg-gray-900 pt-2 pb-3 mb-1">
+                        <div className="flex justify-between items-center mb-2 bg-white dark:bg-gray-800 px-4 py-2 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+                            <div>
+                                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Progress</span>
+                                <span className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                                    {currentIdx + 1} <span className="text-gray-400 font-normal">/ {questions.length}</span>
+                                </span>
+                            </div>
+                            <div className="flex gap-2">
+                                <div className="flex flex-col items-center px-2">
+                                    <span className="text-[9px] font-bold text-gray-400 uppercase">Answered</span>
+                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{Object.keys(answers).length}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
+                            <div className="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style={{ width: `${progress}%` }}></div>
+                        </div>
+                    </div>
+
+                    <QuestionCard
+                        question={currentQ}
+                        index={currentIdx}
+                        selectedOptions={answers[currentQ.id]}
+                        onSelect={(optId, isMulti) => onAnswer(currentQ.id, optId, isMulti)}
+                        showFeedback={isChecked}
+                        score={currentPoints}
+                        mode="exam"
+                        quizOptions={quizOptions}
+                    />
+
+                    <div className="fixed bottom-0 left-0 w-full bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-700 p-3 flex justify-center z-20">
+                        <div className="w-full max-w-xl">
+                            <button
+                                onClick={handleAction}
+                                className={`w-full py-3 text-white text-sm font-bold rounded-xl shadow-lg transition transform active:scale-[0.98] flex items-center justify-center gap-2 ${isChecked
+                                    ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                                    : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700'
+                                    }`}
+                            // Disabled check removed entirely to allow empty submission
+                            >
+                                <span>
+                                    {!isChecked
+                                        ? 'Check Answer'
+                                        : (currentIdx < questions.length - 1 ? 'Next Question' : 'Finish Exam')
+                                    }
+                                </span>
+                                <i className={`ph-bold ${!isChecked ? 'ph-check' : 'ph-arrow-right'}`}></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Practice Mode: List View, Submit All at End
+        function PracticeModeScreen({ questions, answers, onAnswer, isSubmitted, onSubmit, onExit, quizOptions }) {
+            if (!questions || questions.length === 0) return <div>Loading...</div>;
+
+            const progress = Object.keys(answers).length;
+            const progressPercent = (progress / questions.length) * 100;
+
+            const stats = useMemo(() => {
+                if (!isSubmitted) return null;
+                let correct = 0;
+                questions.forEach(q => {
+                    const userAns = answers[q.id] || [];
+                    const correctAns = q.correctAnswers;
+                    if (userAns.length === correctAns.length && userAns.every(v => correctAns.includes(v))) {
+                        correct++;
+                    }
+                });
+                return { correct, total: questions.length };
+            }, [isSubmitted, answers, questions]);
+
+            return (
+                <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+                    <ExitButton onExit={onExit} />
+
+                    <div className="sticky top-0 z-30 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 px-4 py-2 shadow-sm">
+                        <div className="max-w-xl mx-auto flex items-center justify-between pl-8">
+                            <div className="flex flex-col">
+                                {isSubmitted ? (
+                                    <>
+                                        <span className="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase">Result</span>
+                                        <span className="text-sm font-bold text-gray-800 dark:text-white">
+                                            {stats.correct} / {stats.total} Correct
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span className="text-[10px] font-bold text-gray-400 uppercase">Answered</span>
+                                        <span className="text-sm font-bold text-gray-800 dark:text-white">
+                                            {progress} <span className="text-gray-400 font-normal">/ {questions.length}</span>
+                                        </span>
+                                    </>
+                                )}
+                            </div>
+                            <div className="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div className={`h-2 rounded-full transition-all duration-300 ${isSubmitted ? 'bg-blue-600' : 'bg-green-500'}`} style={{ width: isSubmitted ? '100%' : `${progressPercent}%` }}></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="max-w-xl mx-auto p-4 pb-24">
+                        {questions.map((q, idx) => (
+                            <QuestionCard
+                                key={q.id}
+                                question={q}
+                                index={idx}
+                                selectedOptions={answers[q.id]}
+                                onSelect={(optId, isMulti) => !isSubmitted && onAnswer(q.id, optId, isMulti)}
+                                showFeedback={isSubmitted}
+                                score={isSubmitted ? calculatePointsForQuestion(q, answers[q.id], questions.length) : undefined}
+                                mode="practice"
+                                quizOptions={quizOptions}
+                            />
+                        ))}
+                    </div>
+
+                    <div className="fixed bottom-0 left-0 w-full bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-3 shadow-lg z-30">
+                        <div className="max-w-xl mx-auto">
+                            <button
+                                onClick={onSubmit}
+                                className={`w-full py-3 text-white text-sm font-bold rounded-xl shadow-lg transform transition active:scale-[0.98] flex items-center justify-center gap-2 ${isSubmitted
+                                    ? 'bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600'
+                                    : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700'
+                                    }`}
+                            >
+                                {isSubmitted ? (
+                                    <>
+                                        <i className="ph-bold ph-arrow-counter-clockwise text-lg"></i>
+                                        <span>Back to Menu</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <i className="ph-bold ph-check-circle text-lg"></i>
+                                        <span>Check All</span>
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ResultScreen({ score, total, onRestart }) {
+            const percentage = total > 0 ? Math.round((score.correct / total) * 100) : 0;
+            let message = "";
+            let colorClass = "";
+
+            if (percentage >= 90) { message = "Excellent!"; colorClass = "text-green-600 dark:text-green-400"; }
+            else if (percentage >= 70) { message = "Good!"; colorClass = "text-blue-600 dark:text-blue-400"; }
+            else if (percentage >= 50) { message = "Satisfactory"; colorClass = "text-yellow-600 dark:text-yellow-400"; }
+            else { message = "Try Again"; colorClass = "text-red-600 dark:text-red-400"; }
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4 fade-in bg-gray-50 dark:bg-gray-900">
+                    <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl max-w-sm w-full border border-gray-100 dark:border-gray-700 text-center">
+                        <div className="mb-6 relative inline-flex items-center justify-center">
+                            <svg className="w-32 h-32 transform -rotate-90">
+                                <circle className="text-gray-100 dark:text-gray-700" strokeWidth="10" stroke="currentColor" fill="transparent" r="58" cx="64" cy="64" />
+                                <circle className={percentage >= 50 ? "text-blue-500" : "text-red-500"} strokeWidth="10" strokeDasharray={365} strokeDashoffset={365 - (365 * percentage) / 100} strokeLinecap="round" stroke="currentColor" fill="transparent" r="58" cx="64" cy="64" style={{ transition: "stroke-dashoffset 1s ease-out" }} />
+                            </svg>
+                            <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center">
+                                <span className={`text-3xl font-extrabold ${colorClass}`}>{percentage}%</span>
+                            </div>
+                        </div>
+
+                        <h2 className={`text-2xl font-bold mb-1 ${colorClass}`}>{message}</h2>
+
+                        <div className="mb-6 p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-800">
+                            <span className="block text-xs font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wide mb-1">Total Points</span>
+                            <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">
+                                {score.totalPoints.toFixed(2)} <span className="text-sm font-medium text-indigo-400">/ 5.00</span>
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 mb-6">
+                            <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-100 dark:border-green-800">
+                                <p className="text-green-600 dark:text-green-400 font-bold text-[10px] uppercase tracking-wider mb-0.5">Perfect</p>
+                                <p className="text-2xl font-bold text-green-700 dark:text-green-300">{score.correct}</p>
+                            </div>
+                            <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-100 dark:border-red-800">
+                                <p className="text-red-600 dark:text-red-400 font-bold text-[10px] uppercase tracking-wider mb-0.5">Wrong/Partial</p>
+                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">{score.wrong}</p>
+                            </div>
+                        </div>
+
+                        <button onClick={onRestart} className="w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 hover:opacity-90">
+                            <i className="ph-bold ph-arrow-counter-clockwise"></i>
+                            <span>Start New Quiz</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            // Loading state for JSON data
+            const [config, setConfig] = useState(null);
+            const [allQuestionDataByLanguage, setAllQuestionDataByLanguage] = useState({ ro: {}, en: {} });
+            const [language, setLanguageState] = useState(() => localStorage.getItem('peag_language') || 'en');
+            const allQuestionData = allQuestionDataByLanguage[language] || {};
+            const [isLoading, setIsLoading] = useState(true);
+            const [websiteConfig, setWebsiteConfig] = useState(null);
+
+            const [screen, setScreen] = useState('setup');
+            const [gameMode, setGameMode] = useState('exam');
+            // currentSetId: Which question set is active (e.g., 'previous', 'generated', 'book')
+            // Will be set from config after loading
+            const [currentSetId, setCurrentSetId] = useState('arrays');
+            // Track which part/chapter is selected for history tracking
+            const [selectedPart, setSelectedPart] = useState('all');
+            const [quizOptions, setQuizOptions] = useState({ shuffleAnswers: true, showExplanation: false });
+            const [questionsPool, setQuestionsPool] = useState([]);
+
+            // State
+            const [activeQuestions, setActiveQuestions] = useState([]);
+            const [answers, setAnswers] = useState({});
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [isSubmitted, setIsSubmitted] = useState(false);
+            const [isDark, setIsDark] = useState(false);
+            const [hasSavedSession, setHasSavedSession] = useState(false);
+
+            const setLanguage = (lang) => {
+                if (!LANGUAGE_OPTIONS[lang]) return;
+                setLanguageState(lang);
+                localStorage.setItem('peag_language', lang);
+            };
+
+            // Load config and question data from JSON files on mount
+            useEffect(() => {
+                // Load theme preference
+                if (localStorage.getItem('mgmt_theme') === 'dark' || (!localStorage.getItem('mgmt_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    setIsDark(true);
+                }
+
+                // Load config first
+                Promise.all([
+                    fetchJson('data/config.json'),
+                    fetchJson('data/website.json')
+                ])
+                    .then(([configData, websiteData]) => {
+                        setConfig(configData);
+                        setWebsiteConfig(websiteData);
+
+                        // Then load all question sets defined in config
+                        const setConfigs = configData.sets;
+                        const loadPromises = Object.values(setConfigs).flatMap(setConfig => ([
+                            fetchJson(setConfig.dataFile)
+                                .then(data => ({ lang: 'ro', id: setConfig.id, data })),
+                            fetchJson(setConfig.englishDataFile || setConfig.dataFile)
+                                .then(data => ({ lang: 'en', id: setConfig.id, data }))
+                        ]));
+
+                        Promise.all(loadPromises)
+                            .then(results => {
+                                const combined = { ro: {}, en: {} };
+                                results.forEach(r => {
+                                    combined[r.lang][r.id] = r.data;
+                                });
+                                setAllQuestionDataByLanguage(combined);
+
+                                // Set default set from config
+                                const savedSession = localStorage.getItem('mgmt_session');
+                                let initialSetId = configData.defaultSet;
+
+                                if (savedSession) {
+                                    try {
+                                        const sess = JSON.parse(savedSession);
+                                        if (isValidSavedSession(sess)) {
+                                            setHasSavedSession(true);
+                                            if (sess.currentSetId && configData.sets[sess.currentSetId]) initialSetId = sess.currentSetId;
+                                            else if (sess.difficulty) {
+                                                if (sess.difficulty === 'hard' && configData.sets.generated) initialSetId = 'generated';
+                                                else if (sess.difficulty === 'book' && configData.sets.book) initialSetId = 'book';
+                                                else initialSetId = configData.defaultSet;
+                                            }
+                                        } else {
+                                            localStorage.removeItem('mgmt_session');
+                                        }
+                                    } catch (e) { console.error("Err loading session", e); }
+                                }
+
+                                setCurrentSetId(initialSetId);
+                                setIsLoading(false);
+                            });
+                    })
+                    .catch(err => {
+                        console.error("Failed to load config:", err);
+                        setIsLoading(false);
+                    });
+            }, []);
+
+            // Combine questions from all loaded sets. This starter currently has no chapters.
+            useEffect(() => {
+                if (!config || !allQuestionData || Object.keys(allQuestionData).length === 0) return;
+
+                // Combine questions from all sets
+                let combinedRaw = [];
+                Object.values(allQuestionData).forEach(data => {
+                    combinedRaw = combinedRaw.concat(getQuestionList(data));
+                });
+
+                // Reassign IDs to avoid conflicts when combining
+                const combinedWithUniqueIds = combinedRaw.map((q, idx) => ({ ...q, id: idx + 1 }));
+                setQuestionsPool(processQuestions(combinedWithUniqueIds));
+            }, [config, allQuestionData]);
+
+            // Save session data whenever state changes (for resume functionality)
+            useEffect(() => {
+                if (activeQuestions.length > 0) {
+                    const sessionData = {
+                        dataVersion: APP_DATA_VERSION,
+                        language,
+                        screen,
+                        gameMode,
+                        currentSetId,      // Using new set ID instead of old 'difficulty'
+                        selectedPart,      // Track which chapter/part was selected
+                        quizOptions,       // Shuffle answers / show explanation preferences
+                        activeQuestions,
+                        answers,
+                        currentIndex,
+                        isSubmitted
+                    };
+                    localStorage.setItem('mgmt_session', JSON.stringify(sessionData));
+                    setHasSavedSession(true);
+                }
+            }, [screen, gameMode, currentSetId, selectedPart, quizOptions, activeQuestions, answers, currentIndex, isSubmitted, language]);
+
+            useEffect(() => {
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('mgmt_theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('mgmt_theme', 'light');
+                }
+            }, [isDark]);
+
+            /**
+             * startGame - Initialize a new quiz session
+             * NOW USES: selectQuestionsWithHistory for better variety!
+             * Questions you've seen before are deprioritized.
+             * @param {number} count - Number of questions
+             * @param {string} mode - 'exam' or 'practice'
+             * @param {string} part - Chapter/part ID, or 'all' when the active sets have no chapters.
+             * @param {Array} sets - Array of selected set IDs (can be multiple)
+             */
+            const startGame = (count, mode, part, sets, options) => {
+                setSelectedPart(part);
+                const opts = options || quizOptions || { shuffleAnswers: true, showExplanation: false };
+                setQuizOptions(opts);
+
+                // Combine questions from all selected sets
+                let combinedRaw = [];
+                const selectedSets = sets || [currentSetId];
+                selectedSets.forEach(setId => {
+                    combinedRaw = combinedRaw.concat(getQuestionList(allQuestionData[setId]));
+                });
+
+                // Reassign IDs to avoid conflicts when combining sets
+                const combinedWithUniqueIds = combinedRaw.map((q, idx) => ({ ...q, id: idx + 1 }));
+
+                const processedPool = processQuestions(combinedWithUniqueIds, opts);
+                let filteredPool = [...processedPool];
+
+                // Only apply ID range filter for single-set quizzes with chapter selection
+                if (part !== 'all' && (sets || [currentSetId]).length === 1) {
+                    const unitConfig = getUnitConfig(currentSetId, config, allQuestionData);
+                    const partConfig = unitConfig.find(p => p.id === part);
+                    if (partConfig) {
+                        filteredPool = filteredPool.filter(q => q.id >= partConfig.min && q.id <= partConfig.max);
+                    }
+                }
+
+                const safeCount = Math.min(count, filteredPool.length);
+                const historyKey = `${language}_${selectedSets.join('_')}_${part}`;
+                const selected = selectQuestionsWithHistory(filteredPool, safeCount, historyKey);
+
+                setActiveQuestions(selected);
+                setGameMode(mode);
+                setAnswers({});
+                setCurrentIndex(0);
+                setIsSubmitted(false);
+                setScreen('playing');
+            };
+
+            const resumeGame = () => {
+                const savedSession = localStorage.getItem('mgmt_session');
+                if (savedSession) {
+                    const sess = JSON.parse(savedSession);
+                    if (!isValidSavedSession(sess)) {
+                        localStorage.removeItem('mgmt_session');
+                        setHasSavedSession(false);
+                        return;
+                    }
+
+                    // Support both old 'difficulty' and new 'currentSetId'
+                    if (sess.currentSetId && config?.sets?.[sess.currentSetId]) {
+                        setCurrentSetId(sess.currentSetId);
+                    } else if (sess.difficulty) {
+                        // Map old values to new set IDs
+                        if (sess.difficulty === 'hard' && config?.sets?.generated) setCurrentSetId('generated');
+                        else if (sess.difficulty === 'book' && config?.sets?.book) setCurrentSetId('book');
+                        else setCurrentSetId(config?.defaultSet || 'arrays');
+                    }
+
+                    if (sess.selectedPart) setSelectedPart(sess.selectedPart);
+                    if (sess.quizOptions) setQuizOptions(sess.quizOptions);
+
+                    setActiveQuestions(sess.activeQuestions);
+                    setAnswers(sess.answers || {});
+                    setCurrentIndex(sess.currentIndex || 0);
+                    setGameMode(sess.gameMode || 'exam');
+                    setIsSubmitted(sess.isSubmitted || false);
+                    setScreen(sess.screen || 'playing');
+                }
+            };
+
+            const handleAnswer = (qId, optId, isMultiple) => {
+                setAnswers(prev => {
+                    const currentSelection = prev[qId] || [];
+
+                    if (isMultiple) {
+                        // Toggle logic
+                        if (currentSelection.includes(optId)) {
+                            return { ...prev, [qId]: currentSelection.filter(id => id !== optId) };
+                        } else {
+                            return { ...prev, [qId]: [...currentSelection, optId] };
+                        }
+                    } else {
+                        // Single choice logic (replace)
+                        return { ...prev, [qId]: [optId] };
+                    }
+                });
+            };
+
+            const handleNextQuestion = () => {
+                if (currentIndex < activeQuestions.length - 1) {
+                    setCurrentIndex(prev => prev + 1);
+                } else {
+                    setScreen('finished');
+                }
+            };
+
+            const handlePracticeSubmit = () => {
+                if (!isSubmitted) {
+                    if (Object.keys(answers).length < activeQuestions.length) {
+                        if (!confirm("You haven't answered all questions. Are you sure you want to see the results?")) return;
+                    }
+                    setIsSubmitted(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    clearSession();
+                }
+            };
+
+            const handleExit = () => {
+                setScreen('setup');
+            };
+
+            const clearSession = () => {
+                localStorage.removeItem('mgmt_session');
+                setActiveQuestions([]);
+                setAnswers({});
+                setCurrentIndex(0);
+                setIsSubmitted(false);
+                setHasSavedSession(false);
+                setScreen('setup');
+            };
+
+            const calculateScore = () => {
+                let correct = 0;
+                let wrong = 0;
+                let totalPoints = 0;
+
+                activeQuestions.forEach(q => {
+                    const userAns = answers[q.id] || [];
+                    const correctAns = q.correctAnswers;
+
+                    // Count perfect matches for statistics
+                    if (userAns.length === correctAns.length && userAns.every(v => correctAns.includes(v))) {
+                        correct++;
+                    } else {
+                        wrong++;
+                    }
+
+                    // Calculate points with correct weighting
+                    totalPoints += calculatePointsForQuestion(q, userAns, activeQuestions.length);
+                });
+
+                return { correct, wrong, totalPoints };
+            };
+
+            // Show loading screen while fetching config and data
+            if (isLoading || !config) {
+                return (
+                    <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
+                        <div className="text-center">
+                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 mb-4 animate-spin">
+                                <i className="ph-bold ph-spinner gap-2"></i>
+                            </div>
+                            <p className="text-gray-600 dark:text-gray-300 font-medium">Loading quiz data...</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen">
+                    <ThemeToggle isDark={isDark} toggleTheme={() => setIsDark(!isDark)} />
+
+                    {screen === 'setup' && (
+                        <SetupScreen
+                            totalPool={questionsPool}
+                            onStart={startGame}
+                            hasSavedSession={hasSavedSession}
+                            onResume={resumeGame}
+                            currentSetId={currentSetId}
+                            setCurrentSetId={setCurrentSetId}
+                            config={config}
+                            allQuestionData={allQuestionData}
+                            websiteConfig={websiteConfig}
+                            language={language}
+                            setLanguage={setLanguage}
+                        />
+                    )}
+
+                    {screen === 'playing' && gameMode === 'exam' && (
+                        <ExamModeScreen
+                            questions={activeQuestions}
+                            currentIdx={currentIndex}
+                            answers={answers}
+                            onAnswer={handleAnswer}
+                            onNext={handleNextQuestion}
+                            onExit={handleExit}
+                            quizOptions={quizOptions}
+                        />
+                    )}
+
+                    {screen === 'playing' && gameMode === 'practice' && (
+                        <PracticeModeScreen
+                            questions={activeQuestions}
+                            answers={answers}
+                            onAnswer={handleAnswer}
+                            isSubmitted={isSubmitted}
+                            onSubmit={handlePracticeSubmit}
+                            onExit={handleExit}
+                            quizOptions={quizOptions}
+                        />
+                    )}
+
+                    {screen === 'finished' && (
+                        <ResultScreen
+                            score={calculateScore()}
+                            total={activeQuestions.length}
+                            onRestart={clearSession}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
 </body>
+
 </html>

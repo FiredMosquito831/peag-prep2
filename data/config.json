@@ -1,0 +1,30 @@
+{
+  "title": "PEAG GRILE",
+  "subtitle": "Multiple Choice Quiz",
+  "displayOrder": [
+    "peag-prep2"
+  ],
+  "defaultSet": "peag-prep2",
+  "links": {
+    "youtube": "#"
+  },
+  "sets": {
+    "peag-prep2": {
+      "id": "peag-prep2",
+      "displayName": "PEAG GRILE",
+      "shortName": "PEAG",
+      "icon": "ph-dna",
+      "colorClass": "blue",
+      "dataFile": "sets/peag-prep2.json",
+      "englishDataFile": "sets_en/peag-prep2.json",
+      "chapters": null,
+      "presets": [
+        10,
+        20,
+        30,
+        "all"
+      ],
+      "defaultCount": 10
+    }
+  }
+}
